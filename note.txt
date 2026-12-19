@@ -9,3 +9,9 @@ git commit -m "feat: add authentication"
 
 # Push
 git push
+
+# Nhánh mới:
+git checkout -b "tên nhánh"
+
+# Push nhánh mới:
+git push -u origin "tên nhánh"
