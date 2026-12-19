@@ -1,0 +1,11 @@
+# Kiểm tra thay đổi
+git status
+
+# Stage
+git add .
+
+# Commit
+git commit -m "feat: add authentication"
+
+# Push
+git push

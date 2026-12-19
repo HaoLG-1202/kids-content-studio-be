@@ -1,109 +1,113 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Kids Content Studio Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Backend API cho **Kids Content Studio**, xây dựng bằng **NestJS**, **Prisma** và **PostgreSQL (Neon)** theo hướng **Clean Architecture**.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
-
-## Description
-
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
-## Project setup
+## Cài đặt
 
 ```bash
-$ pnpm install
+pnpm install
 ```
 
-## Compile and run the project
+Tạo file `.env` ở thư mục gốc với các biến môi trường:
+
+```env
+DATABASE_URL="postgresql://..."
+JWT_SECRET="your-secret-key"
+JWT_EXPIRES_IN="7d"
+PORT=4000
+```
+
+Tạo Prisma Client và chạy migration:
 
 ```bash
-# development
-$ pnpm run start
-
-# watch mode
-$ pnpm run start:dev
-
-# production mode
-$ pnpm run start:prod
+pnpm prisma generate
+pnpm prisma migrate dev
 ```
 
-## Run tests
+## Chạy ứng dụng
+
+```bash
+# development (watch mode)
+pnpm dev
+# hoặc
+pnpm run dev
+
+# chạy 1 lần không watch
+pnpm start
+
+# debug mode
+pnpm start:debug
+
+# build & production
+pnpm build
+pnpm start:prod
+```
+
+Mặc định server chạy tại:
+
+- API: `http://localhost:4000/api`
+- Swagger Docs: `http://localhost:4000/api/docs`
+
+## Kiểm thử & Lint
 
 ```bash
 # unit tests
-$ pnpm run test
+pnpm test
 
-# e2e tests
-$ pnpm run test:e2e
+# watch mode
+pnpm test:watch
 
 # test coverage
-$ pnpm run test:cov
+pnpm test:cov
+
+# e2e tests
+pnpm test:e2e
+
+# lint & format
+pnpm lint
+pnpm format
 ```
 
-## Deployment
+## Cấu trúc thư mục (Clean Architecture)
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ pnpm install -g @nestjs/mau
-$ mau deploy
+```text
+src/
+├── core/
+│   ├── domain/errors/           # Base DomainError (Conflict, Unauthorized, NotFound)
+│   ├── infrastructure/prisma/   # PrismaService, PrismaModule
+│   └── presentation/filters/    # DomainExceptionFilter (map lỗi domain -> HTTP status)
+└── modules/
+    ├── auth/
+    │   ├── domain/              # Lỗi nghiệp vụ auth
+    │   ├── application/         # Ports (PasswordHasher, TokenService) & Use Cases (Register, Login)
+    │   ├── infrastructure/      # BcryptPasswordHasher, JwtTokenService, JwtStrategy
+    │   ├── presentation/        # AuthController, DTOs, Guards, Decorators
+    │   └── auth.module.ts
+    └── users/
+        ├── domain/              # User entity & UserRepository interface
+        ├── application/         # GetUsersUseCase
+        ├── infrastructure/      # PrismaUserRepository
+        ├── presentation/        # UsersController, DTOs
+        └── users.module.ts
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+### Quy tắc phụ thuộc
 
-## Resources
+- `domain/` không phụ thuộc vào NestJS, Prisma hay thư viện bên ngoài.
+- `application/` chỉ phụ thuộc vào `domain/` và các interface (ports).
+- `infrastructure/` cài đặt các interface của `domain/` và `application/`.
+- `presentation/` xử lý HTTP (controller, DTO, guard) và gọi use case.
 
-Check out a few resources that may come in handy when working with NestJS:
+## Ghi chú Swagger Decorators
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
-
-Decorator	Chức năng
-@ApiTags()	Nhóm API
-@ApiOperation()	Mô tả API
-@ApiResponse()	Mô tả response
-@ApiBearerAuth()	Khai báo JWT Bearer
-@ApiProperty()	Mô tả DTO property
-@ApiPropertyOptional()	Property không bắt buộc
-@ApiQuery()	Mô tả query parameter
-@ApiParam()	Mô tả path parameter
-@ApiBody()	Mô tả request body
+| Decorator | Chức năng |
+| --- | --- |
+| `@ApiTags()` | Nhóm API |
+| `@ApiOperation()` | Mô tả API |
+| `@ApiResponse()` | Mô tả response |
+| `@ApiBearerAuth()` | Khai báo JWT Bearer |
+| `@ApiProperty()` | Mô tả DTO property |
+| `@ApiPropertyOptional()` | Property không bắt buộc |
+| `@ApiQuery()` | Mô tả query parameter |
+| `@ApiParam()` | Mô tả path parameter |
+| `@ApiBody()` | Mô tả request body |
