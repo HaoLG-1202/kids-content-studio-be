@@ -1,8 +1,8 @@
 export type TokenPayload = {
-  sub: string;
-  email: string;
-};
+  sub: string
+  email: string
+}
 
 export abstract class TokenService {
-  abstract sign(payload: TokenPayload): string;
+  abstract sign(payload: TokenPayload): string
 }

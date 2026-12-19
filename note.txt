@@ -15,3 +15,55 @@ git checkout -b "tên nhánh"
 
 # Push nhánh mới:
 git push -u origin "tên nhánh"
+
+#Coffee Shop Management:
+src/
+├── modules/
+│   └── coffee-shop/
+│       ├── domain/
+│       │   ├── entities/
+│       │   ├── value-objects/
+│       │   ├── repositories/
+│       │   └── services/
+│       │
+│       ├── application/
+│       │   ├── use-cases/
+│       │   ├── dto/
+│       │   └── interfaces/
+│       │
+│       ├── infrastructure/
+│       │   ├── persistence/
+│       │   │   └── prisma/
+│       │   └── repositories/
+│       │
+│       └── presentation/
+│           └── http/
+│               ├── controllers/
+│               └── dto/
+│
+├── shared/
+├── config/
+└── main.ts
+
+Context	    | Trách nhiệm
+Catalog	    | Sản phẩm và menu
+Inventory   |	Nguyên liệu và tồn kho
+Recipe	    | Công thức pha chế
+Production	| Quản lý mẻ pha cà phê
+Sales	      | POS, đơn hàng và thanh toán
+Shift	      | Ca bán hàng
+Expense	    | Chi phí
+Reporting	  | Doanh thu và lợi nhuận
+
+1	Create Product
+2	Create Ingredient
+3	Create Recipe
+4	Calculate Product Cost
+5	Create Coffee Batch
+6	Record Batch Output
+7	Create Order
+8	Confirm Payment
+9	Deduct Inventory
+10	Close Shift
+11	Generate Daily Report
+*Đặc biệt, Create Order và Confirm Payment cần được thiết kế cẩn thận để tránh trừ kho hai lần hoặc ghi nhận doanh thu sai.

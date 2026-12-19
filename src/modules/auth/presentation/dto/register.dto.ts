@@ -1,11 +1,11 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger'
 import {
   IsEmail,
   IsString,
   Matches,
   MaxLength,
   MinLength,
-} from 'class-validator';
+} from 'class-validator'
 
 // {
 //   "name": "Haolg",
@@ -17,12 +17,12 @@ export class RegisterDto {
   @IsString()
   @MinLength(2, { message: 'Name must be at least 2 characters' })
   @MaxLength(50, { message: 'Name must not exceed 50 characters' })
-  name!: string;
+  name!: string
 
   @ApiProperty({ example: 'user@example.com' })
   @IsEmail({}, { message: 'Email is invalid' })
   @MaxLength(100)
-  email!: string;
+  email!: string
 
   @ApiProperty({
     example: 'Password1!',
@@ -36,5 +36,5 @@ export class RegisterDto {
     message:
       'Password must include uppercase, lowercase, number and special character',
   })
-  password!: string;
+  password!: string
 }

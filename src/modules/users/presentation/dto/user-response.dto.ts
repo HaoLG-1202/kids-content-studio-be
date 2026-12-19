@@ -1,21 +1,21 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { User } from '../../domain/user.entity';
+import { ApiProperty } from '@nestjs/swagger'
+import { User } from '../../domain/user.entity'
 
 export class UserResponseDto {
   @ApiProperty()
-  id!: string;
+  id!: string
 
   @ApiProperty()
-  email!: string;
+  email!: string
 
   @ApiProperty()
-  name!: string;
+  name!: string
 
   @ApiProperty()
-  createdAt!: Date;
+  createdAt!: Date
 
   @ApiProperty()
-  updatedAt!: Date;
+  updatedAt!: Date
 
   static fromDomain(user: User): UserResponseDto {
     return {
@@ -24,6 +24,6 @@ export class UserResponseDto {
       name: user.name,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
-    };
+    }
   }
 }
